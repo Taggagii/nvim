@@ -7,6 +7,26 @@ local formatting = require('helpers.formatting')
 local autosession = require('helpers.autosession')
 local zoom = require('helpers.zoom')
 
+local function run_debug_config(request)
+	local dap = require("dap")
+	if request == "launch" and dap.session() then
+		dap.continue()
+		return
+	end
+
+	local filetype = vim.bo.filetype
+	for _, config in ipairs(dap.configurations[filetype] or {}) do
+		if config.request == request then
+			dap.run(config, { new = request == "attach" })
+			return
+		end
+	end
+	vim.notify("No debugger " .. request .. " configuration for this buffer", vim.log.levels.WARN)
+end
+
+vim.keymap.set("n", "<leader>da", function() run_debug_config("attach") end, { desc = "Attach debugger" })
+vim.keymap.set("n", "<leader>dr", function() run_debug_config("launch") end, { desc = "Run/Continue debugger" })
+
 -- control backspace
 vim.keymap.set("i", "<C-H>", "<C-w>", { noremap = true, silent = true });
 
@@ -171,7 +191,6 @@ wk.add({
 	-- Debugging
 	{ "<leader>d",   group = "Debugging" },
 	{ "<leader>db",  "<CMD>DapToggleBreakpoint<CR>",                                desc = "Toggle Breakpoint" },
-	{ "<leader>dr",  "<CMD>DapContinue<CR>",                                        desc = "Run/Continue (then use r/i/O/o/b)" },
 
 	-- Obsidian keymaps with proper groups
 	{ "<leader>o",   group = "Obsidian" },

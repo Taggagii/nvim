@@ -9,6 +9,10 @@ vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.signcolumn = 'yes'
 
+vim.diagnostic.config({
+  virtual_text = { severity = vim.diagnostic.severity.ERROR },
+})
+
 -- for copying
 local system = os.detect_os()
 if system == "windows" or system == "wsl" then
