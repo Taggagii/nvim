@@ -15,20 +15,24 @@ vim.diagnostic.config({
 
 -- for copying
 local system = os.detect_os()
+
 if system == "windows" or system == "wsl" then
+  local yank = "/usr/local/bin/win32yank.exe" -- warning: this can sometimes break, ensure it matches
+
   vim.g.clipboard = {
     name = "win32yank",
     copy = {
-      ["+"] = "win32yank.exe -i --crlf",
-      ["*"] = "win32yank.exe -i --crlf",
+      ["+"] = yank .. " -i --crlf",
+      ["*"] = yank .. " -i --crlf",
     },
     paste = {
-      ["+"] = "win32yank.exe -o --lf",
-      ["*"] = "win32yank.exe -o --lf",
+      ["+"] = yank .. " -o --lf",
+      ["*"] = yank .. " -o --lf",
     },
     cache_enabled = 0,
   }
 end
+
 vim.opt.clipboard = "unnamedplus"
 
 -- Fallback indentation; EditorConfig and vim-sleuth override this per buffer.
